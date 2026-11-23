@@ -1,0 +1,15 @@
+# Artefactos de compilación
+.build/
+dist/payload/
+dist/.pkg-scripts/
+dist/.dmg-staging/
+
+# El .dmg y el texto de instalación se generan con el .pkg; en el repo solo se publica el instalador
+dist/*.dmg
+dist/LÉEME-instalación.txt
+
+# Trazas de la suite de verificación
+Verification/
+
+# macOS
+.DS_Store
