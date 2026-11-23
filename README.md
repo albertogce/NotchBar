@@ -12,6 +12,33 @@ Sin Xcode y sin dependencias externas: SwiftPM + AppKit, en un único binario un
 
 ---
 
+## Qué hace, a simple vista
+
+Contraída, la píldora **es la muesca**: sin contenido no se distingue del recorte físico; con contenido
+cuelga una franja bajo el borde (aquí, el reloj en reposo).
+
+![La muesca con el reloj en reposo](docs/img/pill-reloj.png)
+
+Al pasar el puntero se expande en un panel con pestañas. Esta es la pestaña **Batería**, con los datos
+leídos del registro `AppleSmartBattery`: salud, ciclos, consumo instantáneo, adaptador y autonomía.
+
+![Panel expandido, pestaña Batería](docs/img/panel-bateria.png)
+
+**Rápidos** reúne las palancas de sesión sin salir del notch: reloj y tiempo en la píldora, avisos de
+macOS, umbral de batería baja, cafeína con caducidad y bloqueo del teclado.
+
+![Pestaña Rápidos](docs/img/panel-rapidos.png)
+
+Y desde **Ajustes** se decide qué pestañas existen en tu barra. «Agentes», «Lanzador» y «Concentración»
+nacen apagadas; Inicio y Ajustes no se pueden ocultar.
+
+![Rejilla de pestañas en Ajustes](docs/img/panel-ajustes-pestanas.png)
+
+> Las capturas son de una ejecución real sobre un MacBook Pro con notch. El historial de portapapeles,
+> el estante y los avisos espejados no se muestran aquí porque dependen del contenido de cada equipo.
+
+---
+
 ## Compilar e instalar para ti mismo
 
 ```bash

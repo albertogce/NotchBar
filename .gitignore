@@ -13,3 +13,6 @@ Verification/
 
 # macOS
 .DS_Store
+
+# Sondeo y composición de capturas (no es código de la app)
+.shots/
