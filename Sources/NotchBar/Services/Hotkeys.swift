@@ -5,14 +5,45 @@ import Carbon.HIToolbox
 /// la combinación sin exigir Accessibilidad. Cada atajo se guarda en su clave `settings.hotkey.*`
 /// como texto legible («⌃⌥,») y vacío significa «sin atajo».
 final class Hotkeys {
+    /// Catálogo cerrado de funciones a las que se puede asignar atajo: la lista que enseña Ajustes →
+    /// Atajos es exactamente esta. Los crudos de los tres primeros no cambian porque sus claves ya
+    /// están en equipos ajenos.
     enum Name: Int, CaseIterable {
-        case togglePanel, openSettings, startTimer
+        case togglePanel, openSettings, startTimer, startShortTimer, togglePomodoro,
+             toggleCaffeine, cleanScreen, lockKeyboard
 
         var key: String {
             switch self {
             case .togglePanel: return "settings.hotkey.togglePanel"
             case .openSettings: return "settings.hotkey.openSettings"
             case .startTimer: return "settings.hotkey.startTimer"
+            case .startShortTimer: return "settings.hotkey.startShortTimer"
+            case .togglePomodoro: return "settings.hotkey.togglePomodoro"
+            case .toggleCaffeine: return "settings.hotkey.toggleCaffeine"
+            case .cleanScreen: return "settings.hotkey.cleanScreen"
+            case .lockKeyboard: return "settings.hotkey.lockKeyboard"
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .togglePanel: return "Abrir y cerrar la píldora"
+            case .openSettings: return "Abrir los ajustes"
+            case .startTimer: return "Temporizador de 5 minutos"
+            case .startShortTimer: return "Temporizador de 25 segundos"
+            case .togglePomodoro: return "Pomodoro 25/5"
+            case .toggleCaffeine: return "Pantalla despierta (cafeína)"
+            case .cleanScreen: return "Limpiar la pantalla"
+            case .lockKeyboard: return "Bloquear el teclado"
+            }
+        }
+
+        /// Combinación vigente cuando el usuario no ha grabado ninguna. Es la única fuente: la
+        /// listan Ajustes y la registra `reload()`, para que lo que se ve sea lo que funciona.
+        var defaultText: String? {
+            switch self {
+            case .openSettings: return "⌃⌥,"
+            default: return nil
             }
         }
     }
@@ -23,10 +54,8 @@ final class Hotkeys {
     private var handler: EventHandlerRef?
     private var actions: [Name: () -> Void] = [:]
 
-    func setActions(togglePanel: @escaping () -> Void,
-                    openSettings: @escaping () -> Void,
-                    startTimer: @escaping () -> Void) {
-        actions = [.togglePanel: togglePanel, .openSettings: openSettings, .startTimer: startTimer]
+    func setActions(_ actions: [Name: () -> Void]) {
+        self.actions = actions
         installHandlerIfNeeded()
         reload()
     }
@@ -36,7 +65,8 @@ final class Hotkeys {
         unregisterAll()
         let defaults = UserDefaults.standard
         for name in Name.allCases {
-            guard let text = defaults.string(forKey: name.key), !text.isEmpty,
+            guard let text = defaults.string(forKey: name.key) ?? name.defaultText,
+                  !text.isEmpty,
                   let combo = Self.parse(text) else { continue }
             register(name: name, combo: combo)
         }

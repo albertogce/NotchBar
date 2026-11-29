@@ -15,12 +15,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         let controller = NotchController(screen: screen)
         self.controller = controller
-        Hotkeys.shared.setActions(togglePanel: { [weak controller] in controller?.toggle(nil) },
-                                  openSettings: { [weak self] in self?.settings.show() },
-                                  startTimer: { [weak controller] in controller?.startFiveTimer(nil) })
+        Hotkeys.shared.setActions([
+            .togglePanel: { [weak controller] in controller?.toggle(nil) },
+            .openSettings: { [weak self] in self?.settings.show() },
+            .startTimer: { [weak controller] in controller?.startFiveTimer(nil) },
+            .startShortTimer: { [weak controller] in controller?.startShortTimer(nil) },
+            .togglePomodoro: { [weak controller] in controller?.togglePomodoroMenu(nil) },
+            .toggleCaffeine: { [weak controller] in controller?.toggleCaffeineHotkey(nil) },
+            .cleanScreen: { [weak controller] in controller?.cleanScreenHotkey(nil) },
+            .lockKeyboard: { [weak controller] in controller?.lockKeyboardHotkey(nil) },
+        ])
         installStatusItem()
         LoginItem.registerIfNeeded()
         DockIcon.apply(Preferences().dockIconEnabled)
+        // Modo verificación: `NotchBar --settings` abre la ventana al arrancar, igual que los
+        // banderines de sonda de `main.swift`, para poder fotografiar los ajustes sin atajos.
+        if CommandLine.arguments.contains("--settings") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [settings] in settings.show() }
+        }
     }
 
     private func installStatusItem() {
@@ -69,6 +81,20 @@ enum LoginItem {
         guard Bundle.main.bundleIdentifier != nil else { return }
         if SMAppService.mainApp.status == .notRegistered {
             try? SMAppService.mainApp.register()
+        }
+    }
+
+    /// Alta y retirada explícita desde Ajustes → Permisos. El `catch` se registra porque el fallo más
+    /// común (app sin bundle o firmada mal) es justo el que el usuario necesita ver en el parte.
+    static func setRegistered(_ registered: Bool) {
+        do {
+            if registered {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+        } catch {
+            NSLog("NotchBar: el ajuste del arranque con la sesión falló: \(error.localizedDescription)")
         }
     }
 }

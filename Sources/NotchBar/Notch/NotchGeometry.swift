@@ -75,8 +75,6 @@ struct NotchGeometry: Equatable {
     var shoulderRadius: CGFloat { 16 }
     /// Radio inferior del panel expandido.
     var chromeRadius: CGFloat { 24 }
-    /// Altura dibujada del panel en estado `peek`: franja corta bajo la barra.
-    var peekHeight: CGFloat { menuBarInset + 34 }
 
     /// Ancho de ventana que pide una isla: texto + icono + márgenes, con el tope observado.
     ///

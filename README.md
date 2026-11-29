@@ -7,8 +7,8 @@ portapapeles, estadísticas del sistema, avisos espejados y el estado de tus age
 Sin Xcode y sin dependencias externas: SwiftPM + AppKit, en un único binario universal.
 
 - **Requisitos:** macOS 14 (Sonoma) o posterior, Apple Silicon o Intel.
-- **Identificador:** `dev.notchbar.app` · **Versión actual:** 0.2.6 (build 8) · **Idioma de la interfaz:** español.
-- **El instalador ya empaquetado** está en [`dist/NotchBar-0.2.6.pkg`](dist/NotchBar-0.2.6.pkg).
+- **Identificador:** `dev.notchbar.app` · **Versión actual:** 0.2.8 (build 12) · **Idioma de la interfaz:** español.
+- **El instalador ya empaquetado** está en [`dist/NotchBar-0.2.8.pkg`](dist/NotchBar-0.2.8.pkg).
 
 ---
 
@@ -98,9 +98,23 @@ NOTCHBAR_SIGN_IDENTITY="Developer ID Application: Tu Nombre (TEAMID)" \
 NOTCHBAR_INSTALLER_IDENTITY="Developer ID Installer: Tu Nombre (TEAMID)" \
   ./Scripts/package.sh
 
-xcrun notarytool submit dist/NotchBar-0.2.6.pkg --keychain-profile perfil --wait
-xcrun stapler staple dist/NotchBar-0.2.6.pkg
+xcrun notarytool submit dist/NotchBar-0.2.8.pkg --keychain-profile perfil --wait
+xcrun stapler staple dist/NotchBar-0.2.8.pkg
 ```
+
+### Con certificado propio: permisos que sobreviven a las actualizaciones
+
+La firma *ad-hoc* cambia el cdhash en cada build, y macOS retira Accesibilidad con cada actualización.
+Para que no vuelva a pasar, crea una vez en tu Mac un certificado de firma autofirmado:
+
+```bash
+./Scripts/make-signing-cert.sh
+```
+
+Fabrica «NotchBar Signing» en el llavero de inicio (puede pedir la contraseña del llavero; no
+necesita `sudo`). `build.sh` y `package.sh` lo detectan solos y firman con él a partir de ese momento:
+el requisito designado pasa a ser el ancla del certificado, y los permisos TCC se conservan entre
+versiones. La app sigue sin notariar: Gatekeeper avisará la primera vez en cada Mac igual que antes.
 
 ### Firmas *ad-hoc*: qué tiene que saber quien la instale
 
@@ -138,8 +152,10 @@ pasa todas las comprobaciones del paso 4. Es ruido de la herramienta al leer los
 - **Clic en la píldora**: abre el panel. Ningún clic lo fija: el anclaje es solo el botón 📌 del encabezado.
 - **Auto-cierre** regulable de 0 a 12 s (o «Nunca»).
 - **Atajos globales** grabables en Ajustes → Atajos, registrados vía Carbon (`RegisterEventHotKey`), que
-  es la única vía que consume la combinación sin exigir Accesibilidad. Por defecto: abrir Ajustes `⌃⌥,`;
-  abrir/cerrar el panel y arrancar temporizador salen sin asignar.
+  es la única vía que consume la combinación sin exigir Accesibilidad. El catálogo asignable son ocho
+  funciones: abrir/cerrar la píldora, abrir Ajustes, temporizador 5 min, temporizador 25 s, Pomodoro
+  25/5, cafeína, limpiar pantalla y bloquear el teclado. Por defecto solo viene asignado abrir Ajustes
+  (`⌃⌥,`).
 - **Menú de estado** (icono `▁` en la barra): Abrir NotchBar, Ajustes…, Temporizador 25 s, Temporizador
   5 min, Pomodoro 25/5, Salir.
 - **Animación** por muelle de segundo orden con cuatro canales independientes (apertura, cierre, hover,
@@ -175,7 +191,6 @@ tapar.
   prioridad con preempción y **nunca interrumpe un panel abierto**: se muestra al plegar.
 - **Resumen al despertar** la tapa: batería % y hora.
 - **HUD de volumen, brillo y Bloq Mayús** dibujados en la propia muesca, con colores invertibles.
-- **Vista previa al hover** (opcional, apagada por defecto): una franja de 912×72 con una fila.
 
 ### Sensores y datos del sistema
 
@@ -232,7 +247,6 @@ Permisos y Acerca de. El panel **Permisos** se refresca cada 2 s y dice en vivo 
 | Permiso | Para qué |
 | --- | --- |
 | **Accesibilidad** | espejar avisos, suprimir el OSD nativo y las teclas de volumen/brillo, bloquear el teclado al limpiar la pantalla, y leer puntero y avisos del sistema. |
-| **Grabación de pantalla** | solo para capturas de apoyo; **la píldora funciona sin ella**. |
 | **Item de arranque** (`SMAppService`) | autorregistro al arrancar, sin *plist* en `~/Library/LaunchAgents`. |
 
 ### Datos y desinstalación

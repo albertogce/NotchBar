@@ -38,10 +38,6 @@ struct NotchPillView: View {
                         .foregroundStyle(.white.opacity(0.9)),
                         at: CGPoint(x: size.width / 2, y: geometry.notchHeight + hang / 2))
                 }
-            case .peek:
-                let box = CGSize(width: size.width, height: geometry.peekHeight)
-                context.fill(Self.chromeShape(in: box, geometry: geometry), with: .color(.black))
-                drawRows(in: context, box: box, limit: 1)
             case .island:
                 let layout = NotchIslandLayout(size: size, geometry: geometry, card: content.island)
                 context.fill(Self.panelShape(body: layout.body, radius: layout.corner),

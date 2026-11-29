@@ -47,10 +47,6 @@ struct Preferences {
     var idleWeatherEnabled: Bool { Self.flag(defaults, "settings.idleWeatherEnabled", true) }
     // MARK: - Uso diario (H12)
 
-    /// «Peek on Hover» existe como ajuste con nombre en la app observada pero sin clave en el volcado,
-    /// así que el nombre de clave es propio [INF]. Apagado por defecto: la franja previa de 912×72 con
-    /// una sola fila se percibe como un destello ajeno antes del panel.
-    var peekOnHover: Bool { Self.flag(defaults, "settings.peekOnHover", false) }
     /// Resumen de batería y hora al despertar (abrir la tapa). Comportamiento pedido por el usuario;
     /// ni la clave ni el cromo están en la evidencia, así que ambos son propios [INF].
     var batteryBannerOnWake: Bool { Self.flag(defaults, "settings.batteryBannerOnWake", true) }

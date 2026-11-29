@@ -4,6 +4,8 @@
 # misma app, más sus instrucciones de instalación. Sin Xcode, como el resto del proyecto.
 #
 # Firma: ad-hoc por defecto (el receptor tendrá que aprobar el instalador con clic derecho → Abrir).
+# Si el Mac tiene el certificado propio («./Scripts/make-signing-cert.sh», una sola vez), se detecta
+# solo y se firma con él: los permisos de Accesibilidad entonces sobreviven a las actualizaciones.
 # Con cuenta de desarrollador hay dos identidades distintas y hay que dar las dos:
 #   NOTCHBAR_SIGN_IDENTITY="Developer ID Application: Nombre (TEAM)" \
 #   NOTCHBAR_INSTALLER_IDENTITY="Developer ID Installer: Nombre (TEAM)" ./Scripts/package.sh
@@ -16,6 +18,12 @@ IDENTITY="${NOTCHBAR_SIGN_IDENTITY:-}"
 INSTALLER_IDENTITY="${NOTCHBAR_INSTALLER_IDENTITY:-}"
 CONFIG="${NOTCHBAR_CONFIG:-release}"
 ARCHS=(--arch arm64 --arch x86_64)
+
+# Sin identidad explícita, se firma con «NotchBar Signing» si el Mac la tiene (make-signing-cert.sh):
+# es la que mantiene los permisos TCC entre versiones. Si no, ad-hoc.
+if [[ -z "$IDENTITY" ]] && security find-identity -p codesigning 2>/dev/null | grep -q '"NotchBar Signing"'; then
+  IDENTITY="NotchBar Signing"
+fi
 
 cd "$ROOT"
 
@@ -39,7 +47,13 @@ cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 if [[ -n "$IDENTITY" ]]; then
-  codesign --force --deep --sign "$IDENTITY" --options runtime "$APP"
+  # `--options runtime` solo con Developer ID: endurecido sin notariar es fuente de roturas
+  # silenciosas, y para el certificado propio no aporta nada aquí.
+  if [[ "$IDENTITY" == Developer\ ID* ]]; then
+    codesign --force --deep --sign "$IDENTITY" --options runtime "$APP"
+  else
+    codesign --force --deep --sign "$IDENTITY" "$APP"
+  fi
 else
   codesign --force --deep --sign - "$APP"
 fi
@@ -82,8 +96,10 @@ Después de abrir
   · Concede los permisos que pida:
       · Accesibilidad — necesaria para suprimir el OSD nativo de volumen/brillo y para
         espejar los avisos del Centro de notificaciones.
-      · Cada vez que actualices la app descargando una copia nueva, macOS retira ese permiso:
-        vuelve a concederlo (o `tccutil reset Accessibility dev.notchbar.app` y de nuevo).
+      · Al actualizar la app descargando una copia nueva: si el instalador viene firmado con el
+        certificado «NotchBar Signing», el permiso se mantiene solo; si viene con firma ad-hoc,
+        macOS lo retira y hay que volver a concederlo (o `tccutil reset Accessibility
+        dev.notchbar.app` y de nuevo).
 
 Primeros pasos
   · Ajustes → Clima: escribe tu ciudad y elige la candidata de la lista (sin ciudad

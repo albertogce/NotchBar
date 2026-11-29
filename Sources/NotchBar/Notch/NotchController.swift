@@ -6,7 +6,6 @@ final class NotchController: NSObject {
     /// Retardos del estado de entrada. La app observada los expone como ajustes sin valor por
     /// defecto grabado, así que estos son propios y están declarados [INF] en SPEC.md.
     private static let hoverDelay: TimeInterval = 0.10
-    private static let expandDwell: TimeInterval = 0.30
     private static let closeDamping: TimeInterval = 0.12
     /// Reposo sobre el botón de la aguja antes de que salga el flyout (medido ≈0,8 s).
     private static let statsDwell: TimeInterval = 0.8
@@ -67,7 +66,6 @@ final class NotchController: NSObject {
     private var lastTick: TimeInterval = 0
     private var activeMotion = NotchMotion.open
     private var hoverWork: DispatchWorkItem?
-    private var dwellWork: DispatchWorkItem?
     private var leaveWork: DispatchWorkItem?
     private var autoCollapseWork: DispatchWorkItem?
     private var observerTokens: [NSObjectProtocol] = []
@@ -725,10 +723,9 @@ final class NotchController: NSObject {
             return
         }
         guard state.isPanel, let canvas = panel.contentView else {
-            // Clic sobre la píldora (plegada o en «peek»): abre el panel sin anclar. Al sacar el
+            // Clic sobre la píldora plegada: abre el panel sin anclar. Al sacar el
             // puntero se recoge, como con la entrada por puntero.
             cancelHover()
-            cancelDwell()
             transition(to: .expanded, motion: prefs.motion(for: .open))
             return
         }
@@ -1036,15 +1033,12 @@ final class NotchController: NSObject {
             case .collapsed:
                 guard !reading.travelling else { cancelHover(); return }
                 if hoverWork == nil { scheduleHover() }
-            case .peek:
-                if dwellWork == nil { scheduleDwell() }
             case .expanded, .island, .hud:
                 break
             }
             return
         }
         cancelHover()
-        cancelDwell()
         guard state.isPanel, !isPinned, islandWork == nil else { return }
         if leaveWork == nil { scheduleLeave() }
     }
@@ -1054,28 +1048,12 @@ final class NotchController: NSObject {
             guard let self else { return }
             self.hoverWork = nil
             guard self.state == .collapsed else { return }
-            // Sin «Peek on Hover» el panel sale directo: la franja previa de 912×72 con una sola fila
-            // se ve como un destello ajeno antes del panel (queja de uso de H12).
-            guard self.prefs.peekOnHover else {
-                self.transition(to: .expanded, motion: self.prefs.motion(for: .open))
-                return
-            }
-            self.transition(to: .peek, motion: self.prefs.motion(for: .hover))
-            self.scheduleDwell()
+            // El hover abre el panel directo: la franja previa de 912×72 con una sola fila se veía
+            // como un destello ajeno antes del panel (queja de uso de H12).
+            self.transition(to: .expanded, motion: self.prefs.motion(for: .open))
         }
         hoverWork = work
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.hoverDelay, execute: work)
-    }
-
-    private func scheduleDwell() {
-        let work = DispatchWorkItem { [weak self] in
-            guard let self else { return }
-            self.dwellWork = nil
-            guard self.state == .peek else { return }
-            self.transition(to: .expanded, motion: prefs.motion(for: .open))
-        }
-        dwellWork = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.expandDwell, execute: work)
     }
 
     private func scheduleLeave() {
@@ -1104,7 +1082,6 @@ final class NotchController: NSObject {
     private func collapse() {
         isPinned = false
         cancelHover()
-        cancelDwell()
         cancel(autoCollapseWork)
         cancel(islandWork)
         islandWork = nil
@@ -1123,7 +1100,6 @@ final class NotchController: NSObject {
         } else {
             isPinned = true
             cancelHover()
-            cancelDwell()
             cancel(autoCollapseWork)
             // `transition` sale por su `guard next != state` cuando el panel ya está abierto, así que
             // el botón de fijar se pulsa sobre sí mismo: sin este render el icono no se entera.
@@ -1133,7 +1109,6 @@ final class NotchController: NSObject {
     }
 
     private func cancelHover() { cancel(hoverWork); hoverWork = nil }
-    private func cancelDwell() { cancel(dwellWork); dwellWork = nil }
     private func cancelLeave() { cancel(leaveWork); leaveWork = nil }
     private func cancel(_ work: DispatchWorkItem?) { work?.cancel() }
 
@@ -1274,4 +1249,23 @@ extension NotchController {
     @objc func startShortTimer(_ sender: Any?) { timers.startTimer(seconds: 25) }
     @objc func startFiveTimer(_ sender: Any?) { timers.startTimer(seconds: 300) }
     @objc func togglePomodoroMenu(_ sender: Any?) { timers.togglePomodoro() }
+
+    /// Los tres de abajo son las acciones de los atajos nuevos (Ajustes → Atajos). Hacen lo mismo
+    /// que la fila correspondiente de Rápidos, pero sin depender de que el repaso de preferencias
+    /// vuelva a pasar: se aplican ya.
+    @objc func toggleCaffeineHotkey(_ sender: Any?) {
+        prefs.setCaffeineActive(!prefs.caffeineActive)
+        caffeine.set(prefs.caffeineActive, minutes: prefs.caffeineMinutes)
+        flash("Pantalla despierta: \(ContentBuilder.caffeineLabel(prefs.caffeineMinutes))")
+    }
+
+    @objc func cleanScreenHotkey(_ sender: Any?) {
+        _ = cleanScreen.show(seconds: Double(prefs.cleanScreenSeconds))
+    }
+
+    @objc func lockKeyboardHotkey(_ sender: Any?) {
+        if !KeyboardLockService.shared.lock(seconds: prefs.cleanScreenSeconds) {
+            flash("Sin Accesibilidad: el teclado no se bloquea")
+        }
+    }
 }

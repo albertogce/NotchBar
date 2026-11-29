@@ -1,13 +1,14 @@
 import AppKit
 import SwiftUI
 
-/// Ventana de ajustes: sin barra de pestañas, con el título y el tamaño observados. El nombre de
-/// autoguardado reproduce la clave de preferencia vista en el volcado real
+/// Ventana de ajustes: sin barra de pestañas, con el título observado y tamaño moderno —redimensionable
+/// y con mínimo que cabe en cualquier pantalla— porque el contenido agrupado respira mejor alto. El
+/// nombre de autoguardado reproduce la clave de preferencia vista en el volcado real
 /// (`NSWindow Frame NotchySettingsWindow`).
 final class SettingsWindow: NSWindow {
     init(content: some View) {
-        super.init(contentRect: NSRect(x: 0, y: 0, width: 700, height: 712),
-                   styleMask: [.titled, .closable, .miniaturizable],
+        super.init(contentRect: NSRect(x: 0, y: 0, width: 840, height: 680),
+                   styleMask: [.titled, .closable, .miniaturizable, .resizable],
                    backing: .buffered,
                    defer: false)
         title = "Ajustes de NotchBar"
@@ -32,7 +33,7 @@ final class SettingsWindowController {
     func show() {
         if window == nil {
             window = SettingsWindow(content: SettingsView())
-            NSLog("[NotchBar] ajustes: ventana creada 700x712")
+            NSLog("[NotchBar] ajustes: ventana creada 840x680")
         }
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)

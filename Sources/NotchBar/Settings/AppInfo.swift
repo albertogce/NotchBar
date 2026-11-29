@@ -26,7 +26,6 @@ struct PermissionRow {
 struct PermissionMonitor {
     func rows(at date: Date) -> [PermissionRow] {
         let accessibility = AXIsProcessTrusted()
-        let screen = CGPreflightScreenCaptureAccess()
         let login = SMAppService.mainApp.status == .enabled
         return [
             PermissionRow(key: "accessibility",
@@ -35,18 +34,13 @@ struct PermissionMonitor {
                           note: "Necesaria para leer el puntero y para los avisos del sistema.",
                           granted: accessibility,
                           settingsURL: URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility")),
-            PermissionRow(key: "screen",
-                          title: "Grabación de pantalla",
-                          state: screen ? "Concedido" : "Pendiente",
-                          note: "Solo para capturas de apoyo; la píldora funciona sin ella.",
-                          granted: screen,
-                          settingsURL: URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_ScreenCapture")),
             PermissionRow(key: "login",
                           title: "Arranque con la sesión",
-                          state: login ? "Registrado" : "No registrado",
-                          note: "Se registra solo la primera vez que se ejecuta la app.",
+                          state: LoginItem.statusTitle,
+                          note: "Se registra y se retira aquí mismo. Si el sistema pide aprobación, "
+                              + "el botón lleva al panel «Ítems de inicio» de Ajustes del Sistema.",
                           granted: login,
-                          settingsURL: URL(string: "x-apple.systempreferences:com.apple.General-Settings.extension?LoginItems")),
+                          settingsURL: URL(string: "x-apple.systempreferences:com.apple.LoginItems-Settings.extension")),
         ]
     }
 }

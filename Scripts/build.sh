@@ -7,6 +7,12 @@ INSTALL_DIR="${NOTCHBAR_INSTALL_DIR:-$HOME/Applications}"
 IDENTITY="${NOTCHBAR_SIGN_IDENTITY:-}"
 CONFIG="${NOTCHBAR_CONFIG:-release}"
 
+# Sin identidad explícita, se firma con «NotchBar Signing» si el Mac la tiene (make-signing-cert.sh):
+# es la que mantiene los permisos TCC entre versiones. Si no, ad-hoc.
+if [[ -z "$IDENTITY" ]] && security find-identity -p codesigning 2>/dev/null | grep -q '"NotchBar Signing"'; then
+  IDENTITY="NotchBar Signing"
+fi
+
 cd "$ROOT"
 
 swift build -c "$CONFIG"
@@ -22,7 +28,13 @@ cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 
 if [[ -n "$IDENTITY" ]]; then
-  codesign --force --deep --sign "$IDENTITY" --options runtime "$APP"
+  # `--options runtime` solo con Developer ID: el runtime endurecido sin notariado es fuente de
+  # roturas silenciosas, y para el certificado propio no aporta nada aquí.
+  if [[ "$IDENTITY" == Developer\ ID* ]]; then
+    codesign --force --deep --sign "$IDENTITY" --options runtime "$APP"
+  else
+    codesign --force --deep --sign "$IDENTITY" "$APP"
+  fi
 else
   codesign --force --deep --sign - "$APP"
 fi

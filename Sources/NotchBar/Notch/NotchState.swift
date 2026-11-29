@@ -2,7 +2,6 @@ import Foundation
 
 enum NotchState {
     case collapsed
-    case peek
     case expanded
     /// Cromo de isla (H7): ventana estrecha centrada en el notch, más alta que la píldora y mucho
     /// más angosta que el panel. Medida en `evidence/island-notification-live.txt`.
@@ -13,5 +12,5 @@ enum NotchState {
 
     var showsWideChrome: Bool { self != .collapsed }
     /// Estados con barra de pestañas y tarjetas; la isla no las tiene.
-    var isPanel: Bool { self == .peek || self == .expanded }
+    var isPanel: Bool { self == .expanded }
 }
