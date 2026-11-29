@@ -113,9 +113,13 @@ final class KeyBlocker {
 
     func start() -> Bool {
         guard tap == nil, AXIsProcessTrusted() else { return false }
+        // Las teclas de la fila superior (brillo, volumen, etc.) no vienen como keyDown sino
+        // como eventos `systemDefined` (NX_SYSDEFINED, tipo 14); sin ellos en la máscara, el
+        // Físico de la fila escapa al bloqueo.
         let mask = CGEventMask((1 << CGEventType.keyDown.rawValue)
             | (1 << CGEventType.keyUp.rawValue)
-            | (1 << CGEventType.flagsChanged.rawValue))
+            | (1 << CGEventType.flagsChanged.rawValue)
+            | (1 << 14)) // .systemDefined (NX_SYSDEFINED), como en MediaKeys
         let callback: CGEventTapCallBack = { _, type, event, userInfo in
             guard let userInfo else { return Unmanaged.passUnretained(event) }
             let blocker = Unmanaged<KeyBlocker>.fromOpaque(userInfo).takeUnretainedValue()

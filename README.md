@@ -7,8 +7,8 @@ portapapeles, estadísticas del sistema, avisos espejados y el estado de tus age
 Sin Xcode y sin dependencias externas: SwiftPM + AppKit, en un único binario universal.
 
 - **Requisitos:** macOS 14 (Sonoma) o posterior, Apple Silicon o Intel.
-- **Identificador:** `dev.notchbar.app` · **Versión actual:** 0.2.5 (build 7) · **Idioma de la interfaz:** español.
-- **El instalador ya empaquetado** está en [`dist/NotchBar-0.2.5.pkg`](dist/NotchBar-0.2.5.pkg).
+- **Identificador:** `dev.notchbar.app` · **Versión actual:** 0.2.6 (build 8) · **Idioma de la interfaz:** español.
+- **El instalador ya empaquetado** está en [`dist/NotchBar-0.2.6.pkg`](dist/NotchBar-0.2.6.pkg).
 
 ---
 
